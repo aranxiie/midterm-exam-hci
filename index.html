@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HCI & Interaction Design Reviewer (100 Items)</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --correct-bg: #d1fae5;
+            --correct-border: #10b981;
+            --correct-text: #065f46;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #ef4444;
+            --wrong-text: #991b1b;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        #quiz-container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 850px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--text-main);
+            margin-top: 0;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 15px;
+        }
+
+        #progress-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        #question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: #f1f5f9;
+            border: 2px solid #e2e8f0;
+            padding: 16px 20px;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            color: var(--text-main);
+            line-height: 1.4;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #e2e8f0;
+            border-color: #cbd5e1;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        /* State Classes */
+        .correct {
+            background-color: var(--correct-bg) !important;
+            border-color: var(--correct-border) !important;
+            color: var(--correct-text) !important;
+            font-weight: bold;
+        }
+
+        .wrong {
+            background-color: var(--wrong-bg) !important;
+            border-color: var(--wrong-border) !important;
+            color: var(--wrong-text) !important;
+        }
+
+        #feedback-box {
+            margin-top: 25px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            display: none;
+            font-size: 1.05rem;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+        }
+
+        #feedback-box.show-correct {
+            display: block;
+            background-color: var(--correct-bg);
+            border-left: 5px solid var(--correct-border);
+            color: var(--correct-text);
+        }
+
+        #feedback-box.show-wrong {
+            display: block;
+            background-color: var(--wrong-bg);
+            border-left: 5px solid var(--wrong-border);
+            color: var(--wrong-text);
+        }
+
+        .explanation-text {
+            display: block;
+            margin-top: 8px;
+            font-weight: normal;
+            font-size: 0.95rem;
+        }
+
+        #next-btn {
+            display: none;
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            margin-top: 25px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        #next-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        #results-screen {
+            text-align: center;
+            display: none;
+            padding: 40px 20px;
+        }
+
+        #results-screen h3 { font-size: 2rem; margin-bottom: 10px; }
+        #results-screen p { font-size: 1.25rem; color: var(--text-muted); }
+        
+        #restart-btn {
+            background-color: var(--correct-border);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            margin-top: 30px;
+            cursor: pointer;
+        }
+        #restart-btn:hover { background-color: #059669; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <h2>HCI & Interaction Design Reviewer</h2>
+    
+    <div id="quiz-screen">
+        <div id="progress-container">
+            <span id="question-counter">Question 1 of 100</span>
+            <span id="score-tracker">Score: 0</span>
+        </div>
+        
+        <div id="question-text"></div>
+        <div id="options-container" class="options-grid"></div>
+        
+        <div id="feedback-box"></div>
+        
+        <button id="next-btn" onclick="nextQuestion()">Next Question ➔</button>
+    </div>
+
+    <div id="results-screen">
+        <h3>Exam Completed!</h3>
+        <p>Your Final Score: <strong id="final-score"></strong> out of 100</p>
+        <button id="restart-btn" onclick="restartQuiz()">Restart Reviewer</button>
+    </div>
+</div>
+
+<script>
+    // Full 100 Question Data mapping based exactly on the provided text
+    const quizData = [
+        // MODULE 1
+        { q: "1. Scenario: You are filling out an online form. When you forget to enter your email address, the 'Submit' button remains grayed out and cannot be clicked. Which interaction design principle is this?", opts: ["A. Visibility", "B. Constraints", "C. Mapping", "D. Consistency"], ans: 1, exp: "Constraints - It limits your possible actions to prevent an error (submitting an incomplete form) before it happens." },
+        { q: "2. Scenario: A user clicks a 'Download' button. A small pop-up appears at the bottom of the screen saying 'Download started.' This satisfies the principle of:", opts: ["A. Constraints", "B. Affordances", "C. Feedback", "D. Mapping"], ans: 2, exp: "Feedback - Every action must produce a visible or audible response." },
+        { q: "3. Scenario: On a music streaming app, swiping left on a song skips to the next track, but on a different screen within the same app, swiping left deletes the song. Users are getting frustrated. Which principle is violated?", opts: ["A. Consistency", "B. Visibility", "C. Mapping", "D. Signifiers"], ans: 0, exp: "Consistency - Similar actions (swiping left) should yield similar results across the entire system." },
+        { q: "4. Scenario: A physical volume knob on a speaker can be physically turned. The property of the knob that allows it to be turned is its:", opts: ["A. Signifier", "B. Affordance", "C. Mapping", "D. Feedback"], ans: 1, exp: "Affordance - Affordances are the possible actions an object offers." },
+        { q: "5. Scenario: An app has a hidden menu that can only be accessed by swiping down with three fingers. There are no visual cues indicating this is possible. What design principle is lacking?", opts: ["A. Consistency", "B. Constraints", "C. Visibility", "D. Feedback"], ans: 2, exp: "Visibility - Users should always know what actions are possible; there is no visual cue here." },
+        { q: "6. Scenario: In an airplane cockpit, pushing the yoke forward pushes the plane's nose down. This logical relationship between the control and the effect is known as:", opts: ["A. Mapping", "B. Usability", "C. Signifiers", "D. Task Analysis"], ans: 0, exp: "Mapping - It refers to the clear relationship between a control and its resulting effect." },
+        { q: "7. Scenario: A flat text link on a website does not look clickable because it lacks an underline or a blue color. It is missing a proper:", opts: ["A. Affordance", "B. Constraint", "C. Visibility", "D. Signifier"], ans: 3, exp: "Signifier - Signifiers are the visual cues indicating how to perform an action." },
+        { q: "8. Scenario: A user wants to book a hotel. They open the app, search a city, select dates, choose a room, and pay. This step-by-step path is known as:", opts: ["A. Cognitive Walkthrough", "B. Heuristic Evaluation", "C. User Flow", "D. Task Hierarchy"], ans: 2, exp: "User Flow - A step-by-step path a user follows to complete a specific task." },
+        { q: "9. Scenario: An e-commerce app requires users to click through 7 different screens just to update their delivery address. Many users give up midway. This is an example of:", opts: ["A. Excellent mapping", "B. A poor user flow", "C. Overuse of constraints", "D. High satisfaction"], ans: 1, exp: "A poor user flow - Too many unnecessary steps cause friction and abandonment." },
+        { q: "10. Scenario: You are designing a mobile checkout. According to user flow design tips, what is your primary goal?", opts: ["A. Make the process as visually complex as possible.", "B. Design for the shortest and clearest path to goal completion.", "C. Add dead ends to test user patience.", "D. Hide navigation to keep the screen clean."], ans: 1, exp: "Design for the shortest and clearest path to goal completion." },
+        { q: "11. Scenario: A researcher breaks down the task of 'Making a Cup of Coffee' into Goals -> Sub-goals -> Operations. Which specific technique is this?", opts: ["A. Procedural Task Analysis", "B. Cognitive Task Analysis", "C. Hierarchical Task Analysis (HTA)", "D. Contextual Inquiry"], ans: 2, exp: "Hierarchical Task Analysis (HTA) - Focuses on structure and breaks tasks into goals, sub-goals, and operations." },
+        { q: "12. Scenario: A team is studying how air traffic controllers decide which planes to land first. They focus on the controllers' decision-making, memory, and information overload. Which analysis is best?", opts: ["A. Cognitive Task Analysis", "B. Procedural Task Analysis", "C. Hierarchical Task Analysis", "D. Usability Testing"], ans: 0, exp: "Cognitive Task Analysis - Looks at what users are thinking, deciding, and remembering." },
+        { q: "13. Scenario: You are writing a step-by-step instruction manual for employees logging into a secure server. It must be linear and focus on execution, not thinking. You should use:", opts: ["A. Heuristic Evaluation", "B. Cognitive Task Analysis", "C. Procedural Task Analysis", "D. Qualitative Analysis"], ans: 2, exp: "Procedural Task Analysis - Focuses on the exact, linear sequence of actions required to complete a task." },
+        { q: "14. Scenario: A software works perfectly without crashing and users can complete their tasks very fast. However, users hate the colors, find the tone of the text condescending, and feel stressed using it. The software has good _____, but poor _____.", opts: ["A. UX ; Usability", "B. Usability ; UX", "C. Mapping ; Feedback", "D. Formative evaluation ; Summative evaluation"], ans: 1, exp: "Usability ; UX - Usability is the functional aspect (fast, works well), UX is the emotional aspect (satisfaction, enjoyment)." },
+        { q: "15. Scenario: A streaming service offers 5,000 movies on its home screen without any categories or search filters. Users feel overwhelmed and leave. This phenomenon, revealed through Cognitive Task Analysis, is called:", opts: ["A. Ecological validity", "B. Dead ends", "C. Decision fatigue", "D. System constraint"], ans: 2, exp: "Decision fatigue - Caused by cognitive load and information overload." },
+        { q: "16. Scenario: An app uses a floppy disk icon for 'Save', a magnifying glass for 'Search', and a gear for 'Settings'. It uses these identical icons on every single page. This primarily demonstrates:", opts: ["A. User Flow", "B. Feedback", "C. Constraints", "D. Consistency"], ans: 3, exp: "Consistency - Using standard navigation patterns and identical styles across screens." },
+        { q: "17. During an analysis, a designer asks: 'What are the parts of this task, and how are they organized?' This question is the core focus of:", opts: ["A. Cognitive Task Analysis", "B. Procedural Task Analysis", "C. Hierarchical Task Analysis", "D. Formative Evaluation"], ans: 2, exp: "Hierarchical Task Analysis - Focuses on structure and organization of task parts." },
+        { q: "18. During an analysis, a designer asks: 'What actions are performed in order to finish this task?' This question is the core focus of:", opts: ["A. Cognitive Task Analysis", "B. Procedural Task Analysis", "C. Hierarchical Task Analysis", "D. Contextual Inquiry"], ans: 1, exp: "Procedural Task Analysis - Focuses strictly on steps and linear execution." },
+        { q: "19. Scenario: A user is navigating an app but reaches a screen with no 'Back' button, no 'Home' button, and no way to progress. In User Flow terminology, this is called:", opts: ["A. A friction point", "B. A dead end", "C. An affordance", "D. A constraint"], ans: 1, exp: "A dead end - A screen with no clear way to go back or move forward." },
+        { q: "20. The emotional aspect of interaction design that focuses on emotions, satisfaction, engagement, and enjoyment is called:", opts: ["A. Usability", "B. Mapping", "C. User Experience (UX)", "D. Evaluation"], ans: 2, exp: "User Experience (UX)." },
+        { q: "21. The functional aspect of interaction design that focuses on efficiency, effectiveness, and ease of use is called:", opts: ["A. Usability", "B. User Experience (UX)", "C. Task Analysis", "D. Fidelity"], ans: 0, exp: "Usability." },
+        { q: "22. According to Jesse James Garrett, what represents how users move through an interface to achieve goals?", opts: ["A. Wireframes", "B. Heuristics", "C. User Flows", "D. System Constraints"], ans: 2, exp: "User Flows." },
+        { q: "23. Scenario: A designer creates a complex, beautiful dashboard but ignores how the user will actually use it to complete their daily reports. Which common design mistake is this?", opts: ["A. Lack of feedback", "B. Focusing only on usability", "C. Ignoring task analysis", "D. Inconsistent interactions"], ans: 2, exp: "Ignoring task analysis - They failed to break down and understand the steps needed to achieve the user's goal." },
+        { q: "24. Scenario: A web designer only focuses on making an app look fun and visually engaging, but forgets to make the buttons large enough to tap easily. They focused on _____ while ignoring _____.", opts: ["A. Usability ; UX", "B. UX ; Usability", "C. Feedback ; Constraints", "D. Mapping ; Consistency"], ans: 1, exp: "UX ; Usability - They prioritized emotion/enjoyment (UX) over functional ease of use (Usability)." },
+        { q: "25. The core idea of Module 1 states that good interaction design is NOT just about screens. It is about:", opts: ["A. Code and databases", "B. Marketing and sales", "C. Flows, tasks, and overall user experiences", "D. Visual aesthetics and graphics"], ans: 2, exp: "Flows, tasks, and overall user experiences." },
+
+        // MODULE 2
+        { q: "26. The core principle of User-Centered Design (UCD) is that good design decisions are based on:", opts: ["A. Designer assumptions", "B. The latest visual trends", "C. User evidence", "D. Developer convenience"], ans: 2, exp: "User evidence - Good design decisions are based on user evidence, not designer assumptions." },
+        { q: "27. Scenario: A team wants to know why users feel anxious when using their banking app. They decide to conduct deep, one-on-one conversations. What type of research is this?", opts: ["A. Quantitative Research", "B. Qualitative Research", "C. A/B Testing", "D. Analytics"], ans: 1, exp: "Qualitative Research - Focuses on the 'Why' (experiences, feelings, motivations)." },
+        { q: "28. Scenario: A company needs to quickly find out how many of their 10,000 users log in every day. They look at system data and send out a mass questionnaire. What type of research is this?", opts: ["A. Quantitative Research", "B. Qualitative Research", "C. Contextual Inquiry", "D. Heuristic Evaluation"], ans: 0, exp: "Quantitative Research - Focuses on the 'How many', numerical data, and large samples." },
+        { q: "29. Which of the following is a characteristic of Qualitative Research?", opts: ["A. Large sample sizes", "B. Statistical analysis", "C. Exploratory in nature", "D. Structured numerical data"], ans: 2, exp: "Exploratory in nature - It provides rich insights and reveals hidden problems via open-ended data." },
+        { q: "30. Scenario: You are interviewing a user and ask, 'Do you love the new colorful design we made?' What interview best practice did you violate?", opts: ["A. Using an open-ended question", "B. Listening actively", "C. Avoiding leading questions", "D. Conducting an unstructured interview"], ans: 2, exp: "Avoiding leading questions - The question suggests the expected answer ('love')." },
+        { q: "31. The most common type of interview in UX research, which features prepared questions but allows for follow-up questions, is called:", opts: ["A. Structured", "B. Semi-Structured", "C. Unstructured", "D. Observational"], ans: 1, exp: "Semi-Structured." },
+        { q: "32. Scenario: A survey asks: 'How satisfied are you with our product from 1 (Strongly Disagree) to 5 (Strongly Agree)?' This specific type of survey question is called a:", opts: ["A. Likert Scale", "B. Open-ended question", "C. Double-barreled question", "D. Affinity diagram"], ans: 0, exp: "Likert Scale." },
+        { q: "33. Scenario: A survey asks, 'Did you find the app fast and beautifully designed?' Why is this a bad survey question?", opts: ["A. It is an open-ended question.", "B. It is a double-barreled question.", "C. It uses a Likert scale.", "D. It relies on quantitative data."], ans: 1, exp: "It is a double-barreled question - It asks two different things (fast AND beautifully designed) at once." },
+        { q: "34. Scenario: A researcher physically goes to a hospital to watch nurses use a medical charting software during their busy shifts, occasionally asking them questions about what they are doing. This method is called:", opts: ["A. Participant Observation", "B. A/B Testing", "C. Contextual Inquiry", "D. Quantitative Survey"], ans: 2, exp: "Contextual Inquiry - Observation + Interviewing in the user's actual/real environment." },
+        { q: "35. A potential disadvantage of pure Observation methods is:", opts: ["A. It provides measurable numerical data.", "B. It reveals natural behavior.", "C. It uses large sample sizes.", "D. Users might act differently if they know they are being watched."], ans: 3, exp: "Users might act differently if they know they are being watched." },
+        { q: "36. In User Testing, which of the following is considered a standard metric researchers observe?", opts: ["A. Task Success Rate", "B. Likert scale score", "C. Double-barreled rate", "D. Thematic mapping"], ans: 0, exp: "Task Success Rate - Along with Time on Task and Error Rate." },
+        { q: "37. Scenario: After conducting 10 user interviews, the researcher groups similar user frustrations together on sticky notes to find common patterns. This Qualitative Analysis method is called:", opts: ["A. A/B Testing", "B. Thematic Analysis / Affinity Diagrams", "C. Statistical Analysis", "D. Error Rate Mapping"], ans: 1, exp: "Thematic Analysis / Affinity Diagrams - Grouping data to identify themes and patterns." },
+        { q: "38. What happens when a design team entirely skips User Research?", opts: ["A. Systems perfectly match user needs.", "B. Design and financial risks are reduced.", "C. Designers rely on guesses and interfaces don't solve real problems.", "D. Development speed is permanently increased."], ans: 2, exp: "Designers rely on guesses and interfaces don't solve real problems." },
+        { q: "39. Scenario: A researcher joins a group of online gamers and plays the game with them to understand their communication difficulties firsthand. This is called:", opts: ["A. Direct Observation", "B. Participant Observation", "C. A/B Testing", "D. Contextual Inquiry"], ans: 1, exp: "Participant Observation - The researcher joins the activity." },
+        { q: "40. Analyzing percentages, averages, and numerical trends is the definition of:", opts: ["A. Qualitative Analysis", "B. Heuristic Analysis", "C. Quantitative Analysis", "D. Thematic Analysis"], ans: 2, exp: "Quantitative Analysis." },
+        { q: "41. Which best describes the difference between Structured and Unstructured interviews?", opts: ["A. Structured is purely conversational; Unstructured has a strict order.", "B. Structured has fixed questions in the same order; Unstructured is purely conversational.", "C. Structured involves observation; Unstructured involves surveys.", "D. Structured is qualitative; Unstructured is quantitative."], ans: 1, exp: "Structured has fixed questions in the same order; Unstructured is purely conversational." },
+        { q: "42. Which research method is best for collecting quantitative data from many users efficiently?", opts: ["A. Contextual Inquiry", "B. Surveys", "C. Interviews", "D. Thematic Analysis"], ans: 1, exp: "Surveys." },
+        { q: "43. A common quantitative method that compares two different versions of a live system to see which performs better is called:", opts: ["A. Contextual Inquiry", "B. Thematic Analysis", "C. A/B Testing", "D. Heuristic Evaluation"], ans: 2, exp: "A/B Testing." },
+        { q: "44. What is the main advantage of Qualitative Research?", opts: ["A. It provides easily comparable statistical results.", "B. It uses massive sample sizes.", "C. It provides rich insights and reveals hidden problems.", "D. It is completely objective and free of researcher bias."], ans: 2, exp: "It provides rich insights and reveals hidden problems." },
+        { q: "45. Best practice in HCI regarding research methods is to:", opts: ["A. Rely purely on Quantitative data to avoid subjectivity.", "B. Combine both Qualitative and Quantitative methods for a complete picture.", "C. Rely purely on Qualitative data to understand emotions.", "D. Skip research and move straight to prototyping to save money."], ans: 1, exp: "Combine both Qualitative and Quantitative methods for a complete picture." },
+        { q: "46. Which of the following is NOT a characteristic of Quantitative Research?", opts: ["A. Numerical data", "B. Statistical analysis", "C. Large sample sizes", "D. Descriptive, open-ended data"], ans: 3, exp: "Descriptive, open-ended data - This is a characteristic of Qualitative Research." },
+        { q: "47. Scenario: A user testing session measures how long it takes a user to complete a checkout process. The metric being recorded is:", opts: ["A. Task Success Rate", "B. Time on Task", "C. Error Rate", "D. System Constraint"], ans: 1, exp: "Time on Task." },
+        { q: "48. Scenario: A researcher asks a participant: 'Tell me about your experience using the current POS system.' This is an example of:", opts: ["A. A leading question", "B. A double-barreled question", "C. An open-ended question", "D. A Likert scale question"], ans: 2, exp: "An open-ended question - It allows the user to answer freely and descriptively." },
+        { q: "49. An analysis reveals that 75% of users drop off at the payment screen. This specific piece of data is derived from:", opts: ["A. Quantitative Research", "B. Qualitative Research", "C. Contextual Inquiry", "D. Thematic Analysis"], ans: 0, exp: "Quantitative Research - It uses numerical data (75%)." },
+        { q: "50. During a contextual inquiry, the researcher:", opts: ["A. Stays in a lab and sends out surveys.", "B. Observes and interviews the user in their actual environment.", "C. Evaluates the interface against standard usability rules.", "D. Creates a low-fidelity prototype."], ans: 1, exp: "Observes and interviews the user in their actual environment." },
+
+        // MODULE 3
+        { q: "51. The core idea of prototyping is to create early, simplified versions of a system. What is the PRIMARY goal of this?", opts: ["A. To build something perfect on the first try.", "B. To replace the need for software developers.", "C. To learn quickly, explore ideas, and evaluate usability.", "D. To generate final marketing materials."], ans: 2, exp: "To learn quickly, explore ideas, and evaluate usability." },
+        { q: "52. Scenario: A startup immediately starts coding their app without prototyping. They realize halfway through that the navigation is confusing. Why is skipping prototyping a bad idea?", opts: ["A. Fixing code is expensive; fixing a prototype is cheap.", "B. Code cannot be changed once written.", "C. Developers cannot understand user needs.", "D. Prototyping is required by law."], ans: 0, exp: "Fixing code is expensive; fixing a prototype is cheap." },
+        { q: "53. The Iterative Design Cycle follows which sequence?", opts: ["A. Test -> Prototype -> Improve -> Feedback", "B. Prototype -> Test (Evaluate) -> Collect Feedback -> Improve", "C. Feedback -> Improve -> Test -> Prototype", "D. Improve -> Prototype -> Feedback -> Test"], ans: 1, exp: "Prototype -> Test (Evaluate) -> Collect Feedback -> Improve." },
+        { q: "54. What is a common misconception about prototype fidelity?", opts: ["A. Higher fidelity is always better.", "B. Low fidelity is faster to make.", "C. High fidelity requires specialized software.", "D. Mid fidelity focuses on layout."], ans: 0, exp: "Higher fidelity is always better - Choosing the wrong fidelity wastes time and limits creativity." },
+        { q: "55. Scenario: A design team is in a 1-hour brainstorming session. They want to explore multiple layout concepts quickly without fear of making mistakes. Which fidelity should they use?", opts: ["A. High-Fidelity (Hi-Fi)", "B. Mid-Fidelity (Mid-Fi)", "C. Low-Fidelity (Lo-Fi)", "D. Evolutionary Prototype"], ans: 2, exp: "Low-Fidelity (Lo-Fi) - Extremely fast, cheap, and encourages creativity (like paper sketches)." },
+        { q: "56. In a paper prototype (Lo-Fi), what do drawn boxes and lines typically represent?", opts: ["A. Boxes = text, Lines = buttons", "B. Boxes = images, Lines = text", "C. Boxes = video, Lines = audio", "D. Boxes = code, Lines = layout"], ans: 1, exp: "Boxes = images, Lines = text." },
+        { q: "57. Scenario: A designer creates a digital wireframe that shows clear layout, content placement, and structure, but uses grayscale colors and no real images. This is a:", opts: ["A. Low-Fidelity (Lo-Fi) prototype", "B. Mid-Fidelity (Mid-Fi) prototype", "C. High-Fidelity (Hi-Fi) prototype", "D. Throwaway prototype"], ans: 1, exp: "Mid-Fidelity (Mid-Fi) prototype - Focuses on structure and basic navigation without visual design polish." },
+        { q: "58. Scenario: You need to present a highly realistic, clickable prototype to investors so they can see exactly how the final product will look and behave. You should build a:", opts: ["A. Low-Fidelity (Lo-Fi) prototype", "B. Mid-Fidelity (Mid-Fi) prototype", "C. High-Fidelity (Hi-Fi) prototype", "D. Contextual prototype"], ans: 2, exp: "High-Fidelity (Hi-Fi) prototype - Highly detailed and simulates real interactions." },
+        { q: "59. What is the major disadvantage of a High-Fidelity (Hi-Fi) prototype?", opts: ["A. It is not interactive.", "B. It is difficult for stakeholders to understand.", "C. It is expensive, time-consuming, and harder to modify.", "D. It focuses too much on structure and not enough on visuals."], ans: 2, exp: "It is expensive, time-consuming, and harder to modify." },
+        { q: "60. Scenario: A team builds a prototype that shows the Home screen, Settings screen, Profile screen, and Feed screen, but none of the buttons actually work. This broad but shallow coverage is a:", opts: ["A. Vertical Prototype", "B. Evolutionary Prototype", "C. Horizontal Prototype", "D. High-Fidelity Prototype"], ans: 2, exp: "Horizontal Prototype - Broad coverage of features, but shallow functionality." },
+        { q: "61. Scenario: A team builds a prototype where ONLY the 'Add to Cart and Checkout' process is perfectly coded and functional, while the rest of the app doesn't exist. This deep functionality for one feature is a:", opts: ["A. Vertical Prototype", "B. Horizontal Prototype", "C. Throwaway Prototype", "D. Low-Fidelity Prototype"], ans: 0, exp: "Vertical Prototype - Deep functionality for only ONE feature." },
+        { q: "62. Scenario: A designer creates a quick paper sketch to see if users understand a new layout idea. Once the team gets the answer, they throw the paper in the trash and move to digital tools. This is a:", opts: ["A. Vertical Prototype", "B. Evolutionary Prototype", "C. Throwaway Prototype", "D. Horizontal Prototype"], ans: 2, exp: "Throwaway Prototype - Built quickly to test an idea and then discarded entirely." },
+        { q: "63. A prototype that is continuously refined and coded until it actually becomes the final, launched product is called an:", opts: ["A. Iterative Prototype", "B. Throwaway Prototype", "C. Evolutionary Prototype", "D. Inspection Prototype"], ans: 2, exp: "Evolutionary Prototype." },
+        { q: "64. According to the reviewer, a prototype is useless without:", opts: ["A. High-resolution images", "B. Color psychology", "C. Evaluation / Testing", "D. Horizontal functionality"], ans: 2, exp: "Evaluation / Testing - Prototype -> Test -> Feedback -> Improve." },
+        { q: "65. Which of the following is a common mistake in prototyping?", opts: ["A. Starting with paper sketches.", "B. Jumping to high-fidelity too early.", "C. Testing with real users.", "D. Building a throwaway prototype for a quick test."], ans: 1, exp: "Jumping to high-fidelity too early - This wastes time on aesthetics before the core flow is proven." },
+        { q: "66. Another common mistake in prototyping is 'over-designing.' This refers to:", opts: ["A. Using too many horizontal prototypes.", "B. Wasting time on aesthetics too early in the process.", "C. Adding too many users to a testing session.", "D. Discarding throwaway prototypes too quickly."], ans: 1, exp: "Wasting time on aesthetics too early in the process." },
+        { q: "67. Scenario: A design team loves their prototype so much that they refuse to change it, even though user testing showed it was confusing. Which mistake are they making?", opts: ["A. Jumping to high-fidelity too early.", "B. Treating a prototype as the final product / Ignoring user feedback.", "C. Over-designing aesthetics.", "D. Using a vertical prototype incorrectly."], ans: 1, exp: "Treating a prototype as the final product / Ignoring user feedback." },
+        { q: "68. If a team wants to test basic navigation flows and refine system structure without being distracted by colors or fonts, the ideal tool is:", opts: ["A. A paper sketch (Lo-Fi)", "B. A digital wireframe (Mid-Fi)", "C. A fully clickable Figma mockup (Hi-Fi)", "D. A programmed Evolutionary prototype"], ans: 1, exp: "A digital wireframe (Mid-Fi) - Mid-Fi focuses on structure and flows without visual distractions." },
+        { q: "69. Prototyping improves team collaboration by:", opts: ["A. Eliminating the need for user testing.", "B. Allowing developers to skip coding.", "C. Ensuring developers, designers, and stakeholders share the same vision.", "D. Forcing everyone to learn high-fidelity design software."], ans: 2, exp: "Ensuring developers, designers, and stakeholders share the same vision." },
+        { q: "70. A Vertical Prototype is best used for:", opts: ["A. Exploring the broad scope of a system.", "B. Testing complex functionalities of a specific feature.", "C. Brainstorming layout ideas in 5 minutes.", "D. Showing stakeholders the entire visual map of the app."], ans: 1, exp: "Testing complex functionalities of a specific feature." },
+        { q: "71. A Horizontal Prototype is best used for:", opts: ["A. Exploring the broad scope of a system.", "B. Testing complex functionalities of a specific feature.", "C. Refining the exact code of a checkout process.", "D. Creating evolutionary software."], ans: 0, exp: "Exploring the broad scope of a system." },
+        { q: "72. Why do designers use sketches and paper prototypes for early exploration?", opts: ["A. They look highly professional to investors.", "B. They allow for testing of complex micro-interactions.", "C. They are fast, cheap, and encourage creativity without fear of mistakes.", "D. They automatically generate HTML code."], ans: 2, exp: "They are fast, cheap, and encourage creativity without fear of mistakes." },
+        { q: "73. What step immediately follows 'Collect Feedback' in the Iterative Cycle?", opts: ["A. Prototype", "B. Test (Evaluate)", "C. Brainstorm", "D. Improve"], ans: 3, exp: "Improve - Prototype -> Test -> Feedback -> Improve." },
+        { q: "74. The risk of treating a prototype as a final product is:", opts: ["A. You might spend too little time on it.", "B. You become resistant to making necessary changes based on user feedback.", "C. You limit the scope of vertical features.", "D. You save too much money on development."], ans: 1, exp: "You become resistant to making necessary changes based on user feedback." },
+        { q: "75. Tools like Figma or Adobe XD are primarily used in which stage of prototyping?", opts: ["A. Low-Fidelity (Lo-Fi)", "B. Paper sketches", "C. High-Fidelity (Hi-Fi)", "D. Contextual Inquiry"], ans: 2, exp: "High-Fidelity (Hi-Fi) - They are used to create highly detailed, clickable digital prototypes." },
+
+        // MODULE 4
+        { q: "76. Evaluation is the systematic assessment of how well a system supports users. A system is NOT considered effective until it has been:", opts: ["A. Coded in Java.", "B. Given high-fidelity aesthetics.", "C. Tested with users or evaluated against recognized usability principles.", "D. Approved by a marketing team."], ans: 2, exp: "Tested with users or evaluated against recognized usability principles." },
+        { q: "77. The core usability metric that measures the accuracy and completeness of task completion (e.g., Did the user successfully buy the item?) is:", opts: ["A. Efficiency", "B. Effectiveness", "C. Satisfaction", "D. Learnability"], ans: 1, exp: "Effectiveness." },
+        { q: "78. The core usability metric that measures resources used, mainly time and effort (e.g., How many clicks did it take? How fast?) is:", opts: ["A. Efficiency", "B. Effectiveness", "C. Satisfaction", "D. Empathy"], ans: 0, exp: "Efficiency." },
+        { q: "79. The core usability metric that focuses on the comfort, emotional response, and acceptability of use is:", opts: ["A. Efficiency", "B. Effectiveness", "C. Satisfaction", "D. Error Rate"], ans: 2, exp: "Satisfaction." },
+        { q: "80. Scenario: A team recruits 5 everyday people to sit down and use their new app, observing where they struggle. Because this involves real users, it is categorized as an:", opts: ["A. Inspection Method", "B. Empirical Method (User-Based Evaluation)", "C. Heuristic Method", "D. Formative Observation"], ans: 1, exp: "Empirical Method (User-Based Evaluation) - Involves real users interacting with the system." },
+        { q: "81. Scenario: A senior UX designer reviews a software interface on their own and compares it against Nielsen's Usability Rules. Because this relies on an expert and guidelines, it is categorized as an:", opts: ["A. Inspection Method (Expert-Based Evaluation)", "B. Empirical Method", "C. Usability Testing", "D. Contextual Inquiry"], ans: 0, exp: "Inspection Method (Expert-Based Evaluation) - Conducted by experts based on heuristics/guidelines." },
+        { q: "82. What is a major PRO of an Empirical (User-Based) Evaluation?", opts: ["A. It is incredibly fast and low cost.", "B. It does not require recruiting participants.", "C. It has high ecological validity (shows actual usability problems based on real behavior).", "D. It relies entirely on the skill of a single expert evaluator."], ans: 2, exp: "It has high ecological validity (shows actual usability problems based on real behavior)." },
+        { q: "83. What is a major CON of an Inspection (Expert-Based) Evaluation?", opts: ["A. It is very slow and highly expensive.", "B. It might miss genuine, unexpected struggles that real users face.", "C. It requires recruiting dozens of everyday users.", "D. It focuses too much on emotional satisfaction."], ans: 1, exp: "It might miss genuine, unexpected struggles that real users face - It relies purely on the expert's foresight." },
+        { q: "84. Scenario: During user testing, the researcher asks the participant to speak their inner thoughts aloud, such as 'I'm looking for the cart but can't find it...' This specific technique is called:", opts: ["A. Heuristic Evaluation", "B. Task-Based Testing", "C. Think-Aloud Protocol", "D. Cognitive Walkthrough"], ans: 2, exp: "Think-Aloud Protocol - Having users verbalize their thoughts while clicking through." },
+        { q: "85. Scenario: An evaluator acts as a first-time user and asks themselves: 'Will the user know what to do here? Will they notice the correct button?' This expert method evaluating learnability is called a:", opts: ["A. Cognitive Walkthrough", "B. Heuristic Evaluation", "C. Think-Aloud Protocol", "D. A/B Test"], ans: 0, exp: "Cognitive Walkthrough - Specifically focused on evaluating learnability step-by-step." },
+        { q: "86. Scenario: An expert notices that an interface has no 'Back' button, which flags a violation of the recognized rule 'User Control and Freedom.' This is an example of:", opts: ["A. Task-Based Testing", "B. A/B Testing", "C. Cognitive Walkthrough", "D. Heuristic Evaluation"], ans: 3, exp: "Heuristic Evaluation - Reviewing the interface against recognized usability rules (heuristics)." },
+        { q: "87. Evaluation conducted during the design phase to improve and shape prototypes before coding begins is known as:", opts: ["A. Summative Evaluation", "B. Formative Evaluation", "C. Quantitative Evaluation", "D. Horizontal Evaluation"], ans: 1, exp: "Formative Evaluation - Its purpose is to form/shape the design early." },
+        { q: "88. Evaluation conducted after development to measure final performance and see if the product met its goals is known as:", opts: ["A. Summative Evaluation", "B. Formative Evaluation", "C. Qualitative Evaluation", "D. Vertical Evaluation"], ans: 0, exp: "Summative Evaluation - Its purpose is to summarize/measure final performance." },
+        { q: "89. If a design is in the very 'Early Design' stage (e.g., sketch phase), which evaluation method is most appropriate?", opts: ["A. A/B Testing on live servers", "B. Analytics tracking", "C. Summative testing", "D. Heuristic Evaluation or Lo-Fi Testing"], ans: 3, exp: "Heuristic Evaluation or Lo-Fi Testing - Best for early, cheap feedback." },
+        { q: "90. If a product is already live and fully launched, which method is best to evaluate between two new button colors?", opts: ["A. Lo-Fi Testing", "B. Heuristic Evaluation", "C. A/B Testing", "D. Cognitive Walkthrough"], ans: 2, exp: "A/B Testing - Compares two versions of a live system to see which performs better." },
+        { q: "91. Which of the following is considered a common evaluation mistake?", opts: ["A. Testing iteratively throughout the process.", "B. Testing too late in the process (e.g., only doing Summative evaluation).", "C. Combining Expert-based and User-based methods.", "D. Using tasks that reflect real-world usage."], ans: 1, exp: "Testing too late in the process - Finding a major flaw after development is finished is very expensive." },
+        { q: "92. Another common mistake in evaluation is 'over-relying on a single method.' Why is this a problem?", opts: ["A. One method is always perfect for every situation.", "B. Different methods reveal different types of data (e.g., Inspection vs Empirical).", "C. Evaluation is generally a waste of time.", "D. Using multiple methods guarantees 100% user satisfaction."], ans: 1, exp: "Different methods reveal different types of data - Relying on just one might leave blind spots." },
+        { q: "93. Scenario: A researcher tells a user in a test: 'Click the red button, then type your name, then hit submit.' Why is this considered 'poor task design' in user testing?", opts: ["A. It forces the user to think aloud.", "B. It doesn't reflect reality because it gives away the exact instructions instead of testing if the user can figure it out.", "C. It focuses too much on summative evaluation.", "D. It relies too heavily on heuristics."], ans: 1, exp: "It doesn't reflect reality because it gives away the exact instructions instead of testing if the user can figure it out." },
+        { q: "94. In Task-Based Testing, giving a user a specific goal like 'Submit this assignment' allows researchers to measure:", opts: ["A. Formative heuristics", "B. Success rate, time on task, and error rate", "C. Heuristic violations", "D. Aesthetic satisfaction only"], ans: 1, exp: "Success rate, time on task, and error rate." },
+        { q: "95. Which technique heavily depends on the skill and experience of the evaluator rather than real user behavior?", opts: ["A. Think-Aloud Protocol", "B. Task-Based Testing", "C. Inspection (Expert-Based Evaluation)", "D. Participant Observation"], ans: 2, exp: "Inspection (Expert-Based Evaluation) - Relies on the expert's judgment." },
+        { q: "96. You want to see if your system accurately handles a user checking out. If the checkout succeeds 95% of the time without crashing or stopping the user, the system has high:", opts: ["A. Efficiency", "B. Satisfaction", "C. Effectiveness", "D. Aesthetics"], ans: 2, exp: "Effectiveness - Accuracy and completeness of the task." },
+        { q: "97. If users can complete a task effectively, but it takes them 20 minutes to do a 5-minute task, the system suffers from poor:", opts: ["A. Efficiency", "B. Effectiveness", "C. Consistency", "D. Formative testing"], ans: 0, exp: "Efficiency - Resources used, specifically time and effort." },
+        { q: "98. The main difference between Formative and Summative evaluation is:", opts: ["A. Formative is done by experts; Summative by users.", "B. Formative happens during design to shape it; Summative happens after development to measure it.", "C. Formative uses surveys; Summative uses interviews.", "D. Formative focuses on UX; Summative focuses on Usability."], ans: 1, exp: "Formative happens during design to shape it; Summative happens after development to measure it." },
+        { q: "99. A startup creates a medical app. Instead of testing it with doctors or patients, the design team just reviews it themselves and assumes it is perfect. Which common evaluation mistake is this?", opts: ["A. Testing too late", "B. Ignoring real users (only doing expert/internal reviews)", "C. Poor task design", "D. Misinterpreting data"], ans: 1, exp: "Ignoring real users (only doing expert/internal reviews) - Experts might miss genuine struggles that actual medical professionals face." },
+        { q: "100. Which evaluation method relies on a set of recognized guidelines (like Nielsen's) to find usability problems?", opts: ["A. Cognitive Walkthrough", "B. Usability Testing", "C. Heuristic Evaluation", "D. A/B Testing"], ans: 2, exp: "Heuristic Evaluation." }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    // DOM Elements
+    const questionTextElement = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const feedbackBox = document.getElementById("feedback-box");
+    const nextBtn = document.getElementById("next-btn");
+    const questionCounter = document.getElementById("question-counter");
+    const scoreTracker = document.getElementById("score-tracker");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultsScreen = document.getElementById("results-screen");
+    const finalScoreDisplay = document.getElementById("final-score");
+
+    function loadQuestion() {
+        // Reset UI states
+        feedbackBox.className = "";
+        feedbackBox.innerHTML = "";
+        nextBtn.style.display = "none";
+        optionsContainer.innerHTML = "";
+        
+        const currentData = quizData[currentQuestionIndex];
+        
+        // Update Headers
+        questionCounter.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        scoreTracker.textContent = `Score: ${score}`;
+        
+        // Set text
+        questionTextElement.textContent = currentData.q;
+
+        // Generate Buttons
+        currentData.opts.forEach((optionText, index) => {
+            const btn = document.createElement("button");
+            btn.textContent = optionText;
+            btn.className = "option-btn";
+            btn.onclick = () => selectAnswer(index, btn);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function selectAnswer(selectedIndex, selectedBtn) {
+        const currentData = quizData[currentQuestionIndex];
+        const correctIndex = currentData.ans;
+        const allButtons = optionsContainer.querySelectorAll(".option-btn");
+
+        // Disable buttons
+        allButtons.forEach(btn => btn.disabled = true);
+
+        // Feedback Setup
+        let isCorrect = (selectedIndex === correctIndex);
+        
+        if (isCorrect) {
+            score++;
+            selectedBtn.classList.add("correct");
+            
+            feedbackBox.className = "show-correct";
+            feedbackBox.innerHTML = `<strong>✅ Correct!</strong><span class="explanation-text">${currentData.exp}</span>`;
+        } else {
+            selectedBtn.classList.add("wrong");
+            allButtons[correctIndex].classList.add("correct"); // Highlight the actual right answer
+            
+            feedbackBox.className = "show-wrong";
+            feedbackBox.innerHTML = `<strong>❌ Incorrect.</strong><span class="explanation-text"><strong>Explanation:</strong> ${currentData.exp}</span>`;
+        }
+
+        // Update score display dynamically
+        scoreTracker.textContent = `Score: ${score}`;
+        
+        // Show next button
+        nextBtn.style.display = "block";
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        quizScreen.style.display = "none";
+        resultsScreen.style.display = "block";
+        finalScoreDisplay.textContent = score;
+    }
+
+    function restartQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        quizScreen.style.display = "block";
+        resultsScreen.style.display = "none";
+        loadQuestion();
+    }
+
+    // Start App
+    window.onload = loadQuestion;
+</script>
+
+</body>
+</html>
